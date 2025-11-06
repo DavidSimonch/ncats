@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Load and preprocess the data
-train_data_flattened = np.loadtxt('dataset/train/train_images.csv', delimiter=',')  # (209,12288)
+train_data_flattened = np.loadtxt('/Users/simonchi/Documents/cats_IA/ncats/dataset/train/train_images.csv', delimiter=',')  # (209,12288)
 train_labels = np.loadtxt('dataset/train/train_labels.csv', delimiter=',')  # (209,)
 
 test_data_flattened = np.loadtxt('dataset/test/test_images.csv', delimiter=',')  # (50,12288)

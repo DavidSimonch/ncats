@@ -139,11 +139,11 @@ class NeuralNetwork:
 # Load and preprocess the data
 # https://numpy.org/doc/1.19/reference/generated/numpy.loadtxt.html
 
-train_data_flattened = np.loadtxt('dataset/train/train_images.csv', delimiter=',')  # (209,12288)
-train_labels = np.loadtxt('dataset/train/train_labels.csv', delimiter=',')  # (209,)
+train_data_flattened = np.loadtxt('/Users/simonchi/Documents/cats_IA/ncats/dataset/train/train_images.csv', delimiter=',')  # (209,12288)
+train_labels = np.loadtxt('/Users/simonchi/Documents/cats_IA/ncats/dataset/train/train_labels.csv', delimiter=',')  # (209,)
 
-test_data_flattened = np.loadtxt('dataset/test/test_images.csv', delimiter=',')  # (50,12288)
-test_labels = np.loadtxt('dataset/test/test_labels.csv', delimiter=',')  # (50,)
+test_data_flattened = np.loadtxt('/Users/simonchi/Documents/cats_IA/ncats/dataset/test/test_images.csv', delimiter=',')  # (50,12288)
+test_labels = np.loadtxt('/Users/simonchi/Documents/cats_IA/ncats/dataset/test/test_labels.csv', delimiter=',')  # (50,)
 
 #print(train_data_flattened.shape)
 #for i in range(0, 12288):
@@ -182,8 +182,29 @@ nn.train(train_data, train_labels, epochs=200, batch_size=10)
 
 # predict
 predictions = nn.predict(test_data)
+print("--- Predictions ---")
 print(predictions)
 # Test the model
 accuracy = nn.test_accuracy(test_data, test_labels)
 print(f'Test Accuracy: {accuracy * 100:.2f}%')
 
+from pathlib import Path
+import numpy as np
+
+PRED_DIR = Path("/Users/simonchi/Documents/cats_IA/ncats/dataset/predict")
+PRED_DIR.mkdir(parents=True, exist_ok=True)
+
+pred_probs = predictions.ravel()
+pred_labels = (pred_probs >= 0.5).astype(np.int32)
+
+np.savez_compressed(PRED_DIR / "preds_v1.npz",
+                    probs=pred_probs,
+                    labels=pred_labels,
+                    threshold=np.array([0.5], dtype=np.float32))
+print("✅ Guardado: preds_v1.npz")
+
+rows = np.c_[np.arange(1, len(predictions)+1), pred_probs, pred_labels]
+np.savetxt(PRED_DIR / "preds_v1.csv", rows,
+           fmt=["%d", "%.6f", "%d"], delimiter=",",
+           header="index,prob,label", comments="")
+print("✅ Guardado: preds_v1.csv")
